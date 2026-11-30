@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fallen Lineage Index & Build Builder</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">FL</div>
+        <div>
+          <h1 data-i18n="appTitle">Fallen Lineage Index</h1>
+          <span class="subtitle" data-i18n="appSubtitle">Compêndio Completo & Build Builder (Patch 30 Nov 2026)</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="search-box">
+          <input type="text" id="globalSearch" data-i18n-placeholder="searchPlaceholder" placeholder="Buscar skill, item, passiva, gema, raça..." />
+          <span class="kbd">/</span>
+        </div>
+
+        <div class="lang-switcher" role="group" aria-label="Language">
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn active" data-lang="pt">PT</button>
+          <button class="lang-btn" data-lang="es">ES</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="tabs" id="mainTabs">
+      <button class="tab active" data-tab="builder" data-i18n="tabBuilder">Build Builder</button>
+      <button class="tab" data-tab="classes" data-i18n="tabClasses">Classes & Ultras (54)</button>
+      <button class="tab" data-tab="items" data-i18n="tabItems">Itens Epic+ (84)</button>
+      <button class="tab" data-tab="passives" data-i18n="tabPassives">Árvore de Passivas</button>
+      <button class="tab" data-tab="races" data-i18n="tabRaces">Raças, Linhagens & Origens</button>
+      <button class="tab" data-tab="gems" data-i18n="tabGems">Gemas (20)</button>
+      <button class="tab" data-tab="mechanics" data-i18n="tabMechanics">Status, Reações & Patch</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB: BUILD BUILDER -->
+    <section id="tab-builder" class="tab-panel active">
+      <div class="builder-grid">
+        <!-- Coluna Esquerda: Identidade, Atributos e Equipamentos -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 data-i18n="charSetup">Configuração do Personagem</h2>
+            <button class="btn-ghost" id="resetBuildBtn" data-i18n="resetBtn">Resetar</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label data-i18n="lblLevel">Nível (1 - 60)</label>
+              <input type="number" id="buildLevel" min="1" max="60" value="60" />
+            </div>
+
+            <div class="form-group">
+              <label data-i18n="lblOrigin">Origem</label>
+              <select id="buildOrigin"></select>
+            </div>
+
+            <div class="form-group">
+              <label data-i18n="lblRace">Raça</label>
+              <select id="buildRace"></select>
+            </div>
+
+            <div class="form-group">
+              <label data-i18n="lblLineage">Linhagem</label>
+              <select id="buildLineage"></select>
+            </div>
+
+            <div class="form-group">
+              <label data-i18n="lblBaseClass">Classe Base</label>
+              <select id="buildBaseClass"></select>
+            </div>
+
+            <div class="form-group">
+              <label data-i18n="lblSuperClass">Super Classe (Lv 20)</label>
+              <select id="buildSuperClass"></select>
+            </div>
+
+            <div class="form-group full">
+              <label data-i18n="lblUltraClass">Ultra Classe (Lv 40)</label>
+              <select id="buildUltraClass"></select>
+            </div>
+          </div>
+
+          <div class="stat-alloc-box">
+            <div class="panel-header">
+              <h3 data-i18n="statDistribution">Distribuição de Pontos (Passivas / Octágonos)</h3>
+              <span class="badge-pill" id="statPointsCounter">0 / 128</span>
+            </div>
+            <div class="stat-sliders">
+              <div class="stat-row">
+                <span>Strength (+3 HP, +1% Dmg)</span>
+                <input type="number" id="statStr" min="0" max="300" value="40" />
+              </div>
+              <div class="stat-row">
+                <span>Agility (+0.1% Crit, +1% Dmg)</span>
+                <input type="number" id="statAgi" min="0" max="300" value="20" />
+              </div>
+              <div class="stat-row">
+                <span>Magic (+0.3 Ward, +1 Shield, +1% Dmg)</span>
+                <input type="number" id="statMag" min="0" max="300" value="0" />
+              </div>
+              <div class="stat-row">
+                <span>Spirit (+1% Status, +0.25% En, +1 MaxEn/20)</span>
+                <input type="number" id="statSpi" min="0" max="300" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="gear-slots-box">
+            <h3 data-i18n="gearSlotsTitle">Equipamentos (Epic+)</h3>
+            <div class="gear-grid" id="builderGearSlots"></div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Resumo de Stats, Skills com Gemas e Árvore Ultra -->
+        <div class="builder-right">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2 data-i18n="computedStats">Atributos Calculados & Caps</h2>
+              <button class="btn-primary" id="copyBuildCodeBtn" data-i18n="copyCodeBtn">Copiar Código da Build</button>
+            </div>
+            <div class="kpi-grid" id="computedStatsGrid"></div>
+            <div id="activeSynergiesBox" class="synergies-box"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2 data-i18n="equippedSkillsTitle">Habilidades & Engaste de Gemas (Gemcutter T5)</h2>
+            </div>
+            <div class="skills-builder-list" id="builderSkillsList"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2 data-i18n="ultraTreeTitle">Árvore da Ultra Classe (12 Nós)</h2>
+            </div>
+            <div class="ultra-tree-grid" id="builderUltraTree"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: CLASSES & ULTRAS -->
+    <section id="tab-classes" class="tab-panel">
+      <div class="filter-bar">
+        <select id="filterBaseClass">
+          <option value="ALL">Todas as Classes Base (6)</option>
+        </select>
+        <select id="filterAlignment">
+          <option value="ALL">Todos os Alinhamentos</option>
+          <option value="Lawful">Lawful</option>
+          <option value="Neutral">Neutral</option>
+          <option value="Chaotic">Chaotic</option>
+        </select>
+      </div>
+      <div id="classesDirectory" class="cards-grid"></div>
+    </section>
+
+    <!-- TAB: ITEMS -->
+    <section id="tab-items" class="tab-panel">
+      <div class="filter-bar">
+        <select id="filterItemSlot">
+          <option value="ALL">Todos os Slots</option>
+        </select>
+        <select id="filterItemRarity">
+          <option value="ALL">Todas as Raridades</option>
+          <option value="Mythic">Mythic</option>
+          <option value="Legendary">Legendary</option>
+          <option value="Epic">Epic</option>
+        </select>
+        <select id="filterItemClass">
+          <option value="ALL">Todas as Classes</option>
+        </select>
+      </div>
+      <div id="itemsDirectory" class="cards-grid"></div>
+    </section>
+
+    <!-- TAB: PASSIVE TREE -->
+    <section id="tab-passives" class="tab-panel">
+      <div class="filter-bar">
+        <select id="filterPassiveArea">
+          <option value="ALL">Todas as Áreas da Árvore</option>
+        </select>
+        <select id="filterPassiveType">
+          <option value="ALL">Todos os Tipos (Keystone / Notable / Small)</option>
+          <option value="Keystone">Keystone</option>
+          <option value="Notable">Notable</option>
+          <option value="Small">Small Node</option>
+        </select>
+        <span class="badge-pill" id="passivePointsBadge">Nós Selecionados: 0 / 60</span>
+      </div>
+      <div id="passivesDirectory" class="cards-grid"></div>
+    </section>
+
+    <!-- TAB: RACES, LINEAGES & ORIGINS -->
+    <section id="tab-races" class="tab-panel">
+      <div class="panel-card mb-16">
+        <div class="panel-header">
+          <h2>Simulador de Reroll (Pity: 25 Legendary | 175 Mythic)</h2>
+          <div class="reroll-actions">
+            <button class="btn-primary" id="rollOnceBtn">Rolar 1x</button>
+            <button class="btn-secondary" id="rollTenBtn">Rolar 10x</button>
+            <button class="btn-ghost" id="resetRerollBtn">Zerar Pity</button>
+          </div>
+        </div>
+        <div id="rerollOutput" class="reroll-output">Clique em "Rolar 1x" para testar as probabilidades oficiais.</div>
+      </div>
+
+      <h2 class="section-title">Origens (4)</h2>
+      <div id="originsDirectory" class="cards-grid mb-16"></div>
+
+      <h2 class="section-title">Raças (10) & Linhagens (50)</h2>
+      <div id="racesDirectory" class="cards-grid"></div>
+    </section>
+
+    <!-- TAB: GEMS -->
+    <section id="tab-gems" class="tab-panel">
+      <div class="filter-bar">
+        <select id="filterGemCategory">
+          <option value="ALL">Todas as Categorias</option>
+          <option value="Shape">Shape</option>
+          <option value="Timing">Timing</option>
+          <option value="Cost">Cost</option>
+          <option value="Payoff">Payoff</option>
+          <option value="Scaling">Scaling</option>
+          <option value="Ultra">Ultra</option>
+        </select>
+      </div>
+      <div id="gemsDirectory" class="cards-grid"></div>
+    </section>
+
+    <!-- TAB: MECHANICS, STATUS, REACTIONS & PATCH -->
+    <section id="tab-mechanics" class="tab-panel">
+      <div id="mechanicsDirectory"></div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
