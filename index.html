@@ -69,6 +69,11 @@
           <span class="ni-label" data-i18n="tabClasses">Classes & Ultras</span>
           <span class="ni-count" data-count="ultras"></span>
         </button>
+        <button class="tab nav-item" data-tab="supers">
+          <span class="ni-icon" data-icon="shield" data-size="20"></span>
+          <span class="ni-label" data-i18n="tabSupers">Super Classes</span>
+          <span class="ni-count" data-count="supers"></span>
+        </button>
         <button class="tab nav-item" data-tab="items">
           <span class="ni-icon" data-icon="sword" data-size="20"></span>
           <span class="ni-label" data-i18n="tabItems">Itens Epic+</span>
@@ -90,7 +95,7 @@
         </button>
       </div>
 
-      <div class="side-foot">Patch 30 Nov 2026 · fan-made</div>
+      <div class="side-foot" data-i18n="footer">Patch 30 Nov 2026 · fan-made</div>
     </aside>
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
@@ -180,22 +185,22 @@
               <div class="stat-sliders">
                 <div class="stat-row">
                   <span class="stat-ico" data-icon="heart" data-size="18"></span>
-                  <span class="stat-name">Strength <small>+3 HP, +1% Dmg</small></span>
+                  <span class="stat-name">Strength <small data-i18n="statStrD">+3 HP, +1% Dmg</small></span>
                   <input type="number" id="statStr" min="0" max="300" value="40" />
                 </div>
                 <div class="stat-row">
                   <span class="stat-ico" data-icon="dagger" data-size="18"></span>
-                  <span class="stat-name">Agility <small>+0.1% Crit, +1% Dmg</small></span>
+                  <span class="stat-name">Agility <small data-i18n="statAgiD">+0.1% Crit, +1% Dmg</small></span>
                   <input type="number" id="statAgi" min="0" max="300" value="20" />
                 </div>
                 <div class="stat-row">
                   <span class="stat-ico" data-icon="staff" data-size="18"></span>
-                  <span class="stat-name">Magic <small>+0.3 Ward, +1 Shield, +1% Dmg</small></span>
+                  <span class="stat-name">Magic <small data-i18n="statMagD">+0.3 Ward, +1 Shield, +1% Dmg</small></span>
                   <input type="number" id="statMag" min="0" max="300" value="0" />
                 </div>
                 <div class="stat-row">
                   <span class="stat-ico" data-icon="bolt" data-size="18"></span>
-                  <span class="stat-name">Spirit <small>+1% Status, +0.25% En, +1 MaxEn/20</small></span>
+                  <span class="stat-name">Spirit <small data-i18n="statSpiD">+1% Status, +0.25% En, +1 MaxEn/20</small></span>
                   <input type="number" id="statSpi" min="0" max="300" value="0" />
                 </div>
               </div>
@@ -222,6 +227,14 @@
                 <h2 data-i18n="equippedSkillsTitle">Habilidades & Engaste de Gemas (Gemcutter T5)</h2>
               </div>
               <div class="skills-builder-list" id="builderSkillsList"></div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header">
+                <h2 data-i18n="superTreeTitle">Árvore da Super Classe</h2>
+                <span class="badge-pill" id="superPointsBadge">0 / 6</span>
+              </div>
+              <div id="builderSuperTree"></div>
             </div>
 
             <div class="panel-card">
@@ -259,6 +272,35 @@
         <div id="classesDirectory" class="cards-grid"></div>
       </section>
 
+      <!-- TAB: SUPER CLASSES -->
+      <section id="tab-supers" class="tab-panel">
+        <div class="page-hero">
+          <div class="ph-icon" data-icon="shield" data-size="44"></div>
+          <div>
+            <div class="eyebrow" data-i18n="navDatabase">Banco de Dados</div>
+            <h2 class="pixel-title" data-i18n="tabSupers">Super Classes</h2>
+            <p class="ph-desc" data-i18n="supersDesc">As 18 Super Classes (nível 20): função, caminhos, habilidades, árvore de talentos e as Ultras que cada uma libera.</p>
+          </div>
+        </div>
+        <div class="panel-card rules-card">
+          <div class="panel-header"><h2 data-i18n="superHow">Como conseguir uma Super</h2></div>
+          <ul class="item-lines" id="superRules"></ul>
+        </div>
+        <div class="filter-panel">
+          <div class="filter-row"><span class="filter-label" data-i18n="fClass">Classe</span>
+            <select id="filterSuperBase"><option value="ALL">Todas</option></select></div>
+          <div class="filter-row"><span class="filter-label" data-i18n="fAlign">Alinhamento</span>
+            <select id="filterSuperAlign">
+              <option value="ALL">Todos</option>
+              <option value="Lawful">Lawful</option>
+              <option value="Neutral">Neutral</option>
+              <option value="Chaotic">Chaotic</option>
+            </select></div>
+          <div class="filter-count" id="countSupers"></div>
+        </div>
+        <div id="supersDirectory" class="cards-grid supers-grid"></div>
+      </section>
+
       <!-- TAB: ITEMS -->
       <section id="tab-items" class="tab-panel">
         <div class="page-hero">
@@ -270,7 +312,7 @@
           </div>
         </div>
         <div class="filter-panel">
-          <div class="filter-row"><span class="filter-label">Slot</span>
+          <div class="filter-row"><span class="filter-label" data-i18n="fSlot">Slot</span>
             <select id="filterItemSlot"><option value="ALL">Todos</option></select></div>
           <div class="filter-row"><span class="filter-label" data-i18n="fRarity">Raridade</span>
             <select id="filterItemRarity">
@@ -306,7 +348,7 @@
               <option value="Notable">Notable</option>
               <option value="Small">Small</option>
             </select></div>
-          <div class="filter-count"><span class="badge-pill" id="passivePointsBadge">Nós Selecionados: 0 / 60</span></div>
+          <div class="filter-count"><span class="badge-pill" id="passivePointsBadge">0 / 60</span></div>
         </div>
         <div id="passivesDirectory" class="cards-grid"></div>
       </section>
@@ -324,20 +366,20 @@
 
         <div class="panel-card reroll-card mb-16">
           <div class="panel-header">
-            <h2>Simulador de Reroll <small class="muted">Pity: 25 Legendary · 175 Mythic</small></h2>
+            <h2><span data-i18n="rerollTitle">Simulador de Reroll</span> <small class="muted">Pity: 25 Legendary · 175 Mythic</small></h2>
             <div class="reroll-actions">
-              <button class="btn-primary" id="rollOnceBtn">Rolar 1x</button>
-              <button class="btn-secondary" id="rollTenBtn">Rolar 10x</button>
-              <button class="btn-ghost" id="resetRerollBtn">Zerar Pity</button>
+              <button class="btn-primary" id="rollOnceBtn" data-i18n="roll1">Rolar 1x</button>
+              <button class="btn-secondary" id="rollTenBtn" data-i18n="roll10">Rolar 10x</button>
+              <button class="btn-ghost" id="resetRerollBtn" data-i18n="resetPity">Zerar Pity</button>
             </div>
           </div>
-          <div id="rerollOutput" class="reroll-output">Clique em "Rolar 1x" para testar as probabilidades oficiais.</div>
+          <div id="rerollOutput" class="reroll-output" data-i18n="rerollHint">Clique em "Rolar 1x" para testar as probabilidades oficiais.</div>
         </div>
 
-        <h2 class="section-title"><span data-icon="flag" data-size="22"></span> Origens</h2>
+        <h2 class="section-title"><span data-icon="flag" data-size="22"></span> <span data-i18n="secOrigins">Origens</span></h2>
         <div id="originsDirectory" class="cards-grid mb-16"></div>
 
-        <h2 class="section-title"><span data-icon="skull" data-size="22"></span> Raças & Linhagens</h2>
+        <h2 class="section-title"><span data-icon="skull" data-size="22"></span> <span data-i18n="secRaces">Raças & Linhagens</span></h2>
         <div id="racesDirectory" class="cards-grid"></div>
       </section>
 
@@ -385,6 +427,8 @@
   <script src="data.js"></script>
   <script src="i18n.js"></script>
   <script src="icons.js"></script>
+  <script src="supers.js"></script>
+  <script src="data_i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

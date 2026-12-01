@@ -1,6 +1,14 @@
 (function () {
   const state = {
-    lang: "pt",
+    lang: (() => {
+      try {
+        const q = new URLSearchParams(location.search).get("lang");
+        const l = q || localStorage.getItem("fl_lang");
+        return ["en", "pt", "es"].includes(l) ? l : "pt";
+      } catch (e) {
+        return "pt";
+      }
+    })(),
     tab: "builder",
     search: "",
     build: {
@@ -27,6 +35,7 @@
       },
       socketedGems: {},
       ultraNodes: {},
+      superNodes: {},
       selectedPassives: new Set()
     },
     pity: {
@@ -36,7 +45,23 @@
     }
   };
 
+  function t(key, vars) {
+    let s = (I18N[state.lang] && I18N[state.lang][key]) ?? I18N.en[key] ?? key;
+    if (vars) for (const [k, v] of Object.entries(vars)) s = s.split("{" + k + "}").join(v);
+    return s;
+  }
+  function tx(s) {
+    if (!s || state.lang === "en" || typeof DATA_I18N === "undefined") return s;
+    const e = DATA_I18N[s];
+    return e ? e[state.lang === "pt" ? 0 : 1] || s : s;
+  }
+  function te(s) {
+    return (ENUM_I18N[state.lang] && ENUM_I18N[state.lang][s]) || s;
+  }
+
   function applyI18n() {
+    document.documentElement.lang = state.lang === "pt" ? "pt-BR" : state.lang;
+    document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.lang));
     const dict = I18N[state.lang] || I18N.pt;
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
@@ -77,6 +102,15 @@
         goTo(g.dataset.goto);
       }
     });
+    document.addEventListener("click", (e) => {
+      const u = e.target.closest("[data-ultra]");
+      if (!u) return;
+      const input = document.getElementById("globalSearch");
+      input.value = u.dataset.ultra;
+      state.search = u.dataset.ultra.toLowerCase();
+      goTo("classes");
+      renderDirectories();
+    });
     document.getElementById("burgerBtn").addEventListener("click", () => document.body.classList.toggle("nav-open"));
     document.getElementById("sidebarBackdrop").addEventListener("click", () => document.body.classList.remove("nav-open"));
 
@@ -84,8 +118,12 @@
       btn.addEventListener("click", () => {
         document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        state.lang = btn.dataset.lang;
-        applyI18n();
+        try {
+          localStorage.setItem("fl_lang", btn.dataset.lang);
+        } catch (e) {}
+        const u = new URL(location.href);
+        u.searchParams.set("lang", btn.dataset.lang);
+        location.href = u.toString();
       });
     });
 
@@ -119,7 +157,7 @@
   function initBuilderSelectors() {
     populateSelect(
       "buildOrigin",
-      FL_DATA.origins.map((o) => ({ value: o.id, label: `${o.name} (${o.bonus})` })),
+      FL_DATA.origins.map((o) => ({ value: o.id, label: `${o.name} (${tx(o.bonus)})` })),
       state.build.origin
     );
     populateSelect(
@@ -131,7 +169,7 @@
 
     populateSelect(
       "buildBaseClass",
-      FL_DATA.baseClasses.map((c) => ({ value: c.id, label: `${c.name} (${c.weapon} / ${c.stat})` })),
+      FL_DATA.baseClasses.map((c) => ({ value: c.id, label: `${c.name} (${te(c.weapon)} / ${c.stat})` })),
       state.build.baseClass
     );
     updateSuperAndUltraOptions();
@@ -145,7 +183,7 @@
     }
     populateSelect(
       "buildLineage",
-      raceObj.lineages.map((l) => ({ value: l.name, label: `${l.name} (${l.odds}% - ${l.bonus})` })),
+      raceObj.lineages.map((l) => ({ value: l.name, label: `${l.name} (${l.odds}% - ${tx(l.bonus)})` })),
       state.build.lineage
     );
   }
@@ -177,14 +215,14 @@
   function renderGearSlots() {
     const container = document.getElementById("builderGearSlots");
     const slots = [
-      { key: "Weapon", slotType: "Weapon", label: "Arma Principal" },
-      { key: "Quiver", slotType: "Quiver", label: "Aljava (Quiver)" },
-      { key: "Head", slotType: "Head", label: "Elmo / Cabeça" },
-      { key: "Torso", slotType: "Torso", label: "Armadura / Torso" },
-      { key: "Feet", slotType: "Feet", label: "Botas / Pés" },
-      { key: "Amulet", slotType: "Amulet", label: "Amuleto" },
-      { key: "Ring1", slotType: "Ring", label: "Anel 1" },
-      { key: "Ring2", slotType: "Ring", label: "Anel 2 (Único)" }
+      { key: "Weapon", slotType: "Weapon", label: t("slotWeapon") },
+      { key: "Quiver", slotType: "Quiver", label: t("slotQuiver") },
+      { key: "Head", slotType: "Head", label: t("slotHead") },
+      { key: "Torso", slotType: "Torso", label: t("slotTorso") },
+      { key: "Feet", slotType: "Feet", label: t("slotFeet") },
+      { key: "Amulet", slotType: "Amulet", label: t("slotAmulet") },
+      { key: "Ring1", slotType: "Ring", label: t("slotRing1") },
+      { key: "Ring2", slotType: "Ring", label: t("slotRing2") }
     ];
 
     container.innerHTML = "";
@@ -204,7 +242,7 @@
       const sel = document.createElement("select");
       const noneOpt = document.createElement("option");
       noneOpt.value = "";
-      noneOpt.textContent = "— Nenhum —";
+      noneOpt.textContent = t("none");
       sel.appendChild(noneOpt);
 
       FL_DATA.items
@@ -284,7 +322,7 @@
       if (item.stats.tenacity) tenacity += item.stats.tenacity;
       if (item.stats.block) block += item.stats.block;
       if (item.stats.dodge) dodge += item.stats.dodge;
-      activeGearEffects.push(`<strong>${item.name}:</strong> ${item.lines.slice(-2).join(" | ")}`);
+      activeGearEffects.push(`<strong>${item.name}:</strong> ${item.lines.slice(-2).map(tx).join(" | ")}`);
     });
 
     const maxHp = Math.round(50 + b.level * 12 + finalStr * 3 + bonusHp);
@@ -298,14 +336,14 @@
     document.getElementById("statPointsCounter").textContent = `${totalPts} / 128`;
 
     const kpis = [
-      { icon: "heart", label: "Max HP", val: maxHp, sub: `STR: ${finalStr}` },
-      { icon: "armor", label: "Armor / Phys Red", val: `${armor.toFixed(1)} (${physRed}%)`, sub: "Cap: 75%" },
-      { icon: "gem", label: "Ward / Elem Red", val: `${ward.toFixed(1)} (${magRed}%)`, sub: `Start Shield: ${Math.round(startShield)}` },
-      { icon: "sword", label: "Crit Chance / Dmg", val: `${critRate.toFixed(1)}% / ${critDmg.toFixed(0)}%`, sub: `AGI: ${finalAgi}` },
-      { icon: "bolt", label: "Max Energy / Chance", val: `${maxEn} / ${enChance.toFixed(1)}%`, sub: `SPI: ${finalSpi}` },
-      { icon: "potion", label: "Status Power", val: `+${statusPower.toFixed(0)}%`, sub: `MAG: ${finalMag}` },
-      { icon: "shield", label: "Block / Dodge", val: `${cappedBlock.toFixed(1)}% / ${cappedDodge.toFixed(1)}%`, sub: "Caps: 75% / 60%" },
-      { icon: "crown", label: "Tenacity & Threat", val: `${cappedTenacity.toFixed(1)}% / ${baseObj.threat}`, sub: "Cap Tenacity: 75%" }
+      { icon: "heart", label: t("kHp"), val: maxHp, sub: `STR: ${finalStr}` },
+      { icon: "armor", label: t("kArmor"), val: `${armor.toFixed(1)} (${physRed}%)`, sub: t("kCap", { n: "75%" }) },
+      { icon: "gem", label: t("kWard"), val: `${ward.toFixed(1)} (${magRed}%)`, sub: t("kStartShield", { n: Math.round(startShield) }) },
+      { icon: "sword", label: t("kCrit"), val: `${critRate.toFixed(1)}% / ${critDmg.toFixed(0)}%`, sub: `AGI: ${finalAgi}` },
+      { icon: "bolt", label: t("kEnergy"), val: `${maxEn} / ${enChance.toFixed(1)}%`, sub: `SPI: ${finalSpi}` },
+      { icon: "potion", label: t("kStatus"), val: `+${statusPower.toFixed(0)}%`, sub: `MAG: ${finalMag}` },
+      { icon: "shield", label: t("kBlock"), val: `${cappedBlock.toFixed(1)}% / ${cappedDodge.toFixed(1)}%`, sub: t("kCaps") },
+      { icon: "crown", label: t("kTen"), val: `${cappedTenacity.toFixed(1)}% / ${baseObj.threat}`, sub: t("kCapTen") }
     ];
 
     const kpiGrid = document.getElementById("computedStatsGrid");
@@ -325,13 +363,14 @@
 
     const synBox = document.getElementById("activeSynergiesBox");
     synBox.innerHTML = `
-      <div><strong>Passiva Racial (${raceObj.name}):</strong> ${raceObj.ability}</div>
-      <div><strong>Linhagem (${linObj.name}):</strong> ${linObj.effect}</div>
-      ${ultraObj ? `<div><strong>Passiva Ultra (${ultraObj.name}):</strong> ${ultraObj.passive}</div>` : ""}
+      <div><strong>${t("synRace")} (${raceObj.name}):</strong> ${tx(raceObj.ability)}</div>
+      <div><strong>${t("synLineage")} (${linObj.name}):</strong> ${tx(linObj.effect)}</div>
+      ${ultraObj ? `<div><strong>${t("synUltra")} (${ultraObj.name}):</strong> ${tx(ultraObj.passive)}</div>` : ""}
       ${activeGearEffects.length ? `<div style="margin-top:6px;">${activeGearEffects.join("<br/>")}</div>` : ""}
     `;
 
     renderBuilderSkills(baseObj, superObj, ultraObj);
+    renderBuilderSuperTree(superObj);
     renderBuilderUltraTree(ultraObj);
   }
 
@@ -377,14 +416,14 @@
             <div><span class="skill-title">${sk.name}</span><span class="skill-lv">Lv ${sk.lv}</span></div>
           </div>
           <div class="skill-meta">
-            <span class="tag ${sk.isUltra ? "mythic" : sk.tier === "Super" ? "epic" : ""}">${sk.tier}</span>
+            <span class="tag ${sk.isUltra ? "mythic" : sk.tier === "Super" ? "epic" : ""}">${te(sk.tier)}</span>
             <span class="tag gold">⚡ ${Math.max(0, enCost)}</span>
             <span class="tag">CD: ${Math.max(0, cdVal)}t</span>
-            <span class="tag">Power: ${Math.round(powerMult * 100)}%</span>
-            ${sk.tags.map((t) => `<span class="tag">${t}</span>`).join("")}
+            <span class="tag">${t("power")}: ${Math.round(powerMult * 100)}%</span>
+            ${sk.tags.map((g) => `<span class="tag">${te(g)}</span>`).join("")}
           </div>
         </div>
-        <p style="font-size:0.83rem; color:var(--muted);">${sk.desc}</p>
+        <p style="font-size:0.83rem; color:var(--muted);">${tx(sk.desc)}</p>
         <div class="gem-sockets-row" data-skill="${sk.name}"></div>
       `;
 
@@ -394,13 +433,13 @@
         const sel = document.createElement("select");
         const empty = document.createElement("option");
         empty.value = "";
-        empty.textContent = `Socket ${i + 1} (Vazio)`;
+        empty.textContent = t("socketEmpty", { n: i + 1 });
         sel.appendChild(empty);
 
         validGems.forEach((g) => {
           const opt = document.createElement("option");
           opt.value = g.name;
-          opt.textContent = `${g.name} [${g.category}]`;
+          opt.textContent = `${g.name} [${te(g.category)}]`;
           if (chosenGems[i] === g.name) opt.selected = true;
           sel.appendChild(opt);
         });
@@ -437,9 +476,9 @@
         nDiv.innerHTML = `
           <div class="tree-node-title">
             <span>${node.name}</span>
-            <span class="tag">${node.type}</span>
+            <span class="tag">${te(node.type)}</span>
           </div>
-          <div class="tree-node-desc">${node.desc}</div>
+          <div class="tree-node-desc">${tx(node.desc)}</div>
         `;
         nDiv.addEventListener("click", () => {
           state.build.ultraNodes[key] = !state.build.ultraNodes[key];
@@ -448,6 +487,47 @@
         col.appendChild(nDiv);
       });
       container.appendChild(col);
+    });
+  }
+
+  function superTreeHtml(superId, pickable) {
+    const tree = SUPER_INFO.trees[superId];
+    if (!tree) {
+      return `<div class="st-missing">${pixelIcon("star", { size: 14 })} ${t("treeMissing")}</div>`;
+    }
+    const grid = `
+      <div class="st-grid">
+        ${tree.paths.map((p, i) => `<div class="st-head">${p.startsWith("Caminho") ? t("path", { n: i + 1 }) : p}</div>`).join("")}
+        ${tree.rows
+          .map(([type, nodes]) =>
+            nodes
+              .map(([name, desc], col) => {
+                const key = `${superId}:${tree.paths[col]}:${name}:${type}`;
+                const sel = pickable && state.build.superNodes[key];
+                return `<div class="st-node t-${type.toLowerCase()} ${pickable ? "pickable" : ""} ${sel ? "selected" : ""}" ${pickable ? `data-snode="${encodeURIComponent(key)}"` : ""}>
+                  <b><span>${name === "(nome desconhecido)" ? t("unknownName") : name === "Notable" || name === "Capstone" ? te(name) : name}</span><span class="st-type">${te(type)}</span></b>${tx(desc)}</div>`;
+              })
+              .join("")
+          )
+          .join("")}
+      </div>`;
+    const src = `<div class="sc-src ${tree.current ? "current" : ""}">${t("source")}: ${t(tree.sourceKey)}${tree.current ? "" : t("mayChanged")}</div>`;
+    if (pickable) return src + grid;
+    return `<details class="sc-tree"><summary>${pixelIcon("star", { size: 16 })} ${t("treeTitle")}</summary>${src}${grid}</details>`;
+  }
+
+  function renderBuilderSuperTree(superObj) {
+    const box = document.getElementById("builderSuperTree");
+    const used = Object.keys(state.build.superNodes).filter((k) => k.startsWith(superObj.id + ":") && state.build.superNodes[k]).length;
+    document.getElementById("superPointsBadge").textContent = `${used} / 6`;
+    box.innerHTML = superTreeHtml(superObj.id, true);
+    box.querySelectorAll("[data-snode]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const key = decodeURIComponent(el.dataset.snode);
+        if (state.build.superNodes[key]) delete state.build.superNodes[key];
+        else if (used < 6) state.build.superNodes[key] = true;
+        renderBuilderSuperTree(superObj);
+      });
     });
   }
 
@@ -468,7 +548,7 @@
 
   function setCount(id, shown, total) {
     const el = document.getElementById(id);
-    if (el) el.textContent = shown === total ? `${total} resultados` : `Mostrando ${shown} de ${total}`;
+    if (el) el.textContent = shown === total ? t("results", { n: total }) : t("showing", { a: shown, b: total });
   }
 
   function renderDirectories() {
@@ -492,12 +572,52 @@
           sub: `<b>${u.base}</b> → <b>${u.super}</b> · ${u.stat}`,
           tag: `<span class="tag ${u.alignment.toLowerCase()}">${u.alignment}</span>`,
           body: `
-            <p class="card-text"><strong>Passiva:</strong> ${u.passive}</p>
+            <p class="card-text"><strong>${t("passive")}:</strong> ${tx(u.passive)}</p>
             <ul class="item-lines">
-              ${u.skills.map((s) => `<li><strong>${s.name}</strong> <span class="tag gold">⚡ ${s.en}</span> ${s.desc}</li>`).join("")}
+              ${u.skills.map((s) => `<li><strong>${s.name}</strong> <span class="tag gold">⚡ ${s.en}</span> ${tx(s.desc)}</li>`).join("")}
             </ul>`
         })
       )
+      .join("");
+
+    // 1b. Super Classes
+    const sBase = document.getElementById("filterSuperBase").value;
+    const sAlign = document.getElementById("filterSuperAlign").value;
+    const allSupers = FL_DATA.baseClasses.flatMap((b) => b.supers.map((s) => ({ ...s, base: b })));
+    const supers = allSupers
+      .filter((s) => sBase === "ALL" || s.base.id === sBase)
+      .filter((s) => sAlign === "ALL" || s.alignment === sAlign)
+      .filter((s) => !q || JSON.stringify({ ...s, base: s.base.id, tree: SUPER_INFO.trees[s.id] }).toLowerCase().includes(q));
+    setCount("countSupers", supers.length, allSupers.length);
+    document.getElementById("superRules").innerHTML = [1, 2, 3, 4, 5, 6, 7].map((n) => `<li>${t("superRule" + n)}</li>`).join("");
+    document.getElementById("supersDirectory").innerHTML = supers
+      .map((s) => {
+        const ultras = FL_DATA.ultras.filter((u) => u.super === s.id);
+        const order = { Lawful: 0, Neutral: 1, Chaotic: 2 };
+        ultras.sort((a, b) => order[a.alignment] - order[b.alignment]);
+        return itemCard({
+          cls: "a-" + s.alignment.toLowerCase(),
+          icon: pixelIcon(ICON_BY_CLASS[s.base.id] || "shield", { size: 36 }),
+          title: s.name,
+          sub: `${t("superOf", { c: s.base.name })} · ${te(s.base.weapon)} · ${s.base.stat}`,
+          tag: `<span class="tag ${s.alignment.toLowerCase()}">${s.alignment}</span>`,
+          body: `
+            <p class="card-text"><strong>${t("role")}:</strong> ${tx(s.role)}</p>
+            <div class="sc-meta">${s.paths.map((p) => `<span class="tag gold">${p}</span>`).join("")}</div>
+            <div class="sc-block-title">${t("skills")}</div>
+            ${s.skills
+              .map(
+                (k) => `<div class="sc-skill"><div class="sc-skill-top"><strong>${k.name}</strong>
+                  <span class="sc-meta"><span class="tag">Lv ${k.lv}</span><span class="tag gold">⚡ ${k.en}</span><span class="tag">CD ${k.cd}t</span><span class="tag">${te(k.target)}</span></span></div>${tx(k.desc)}</div>`
+              )
+              .join("")}
+            <div class="sc-block-title">${t("ultrasLv40")}</div>
+            <div class="sc-ultras">${ultras
+              .map((u) => `<button class="sc-ultra ${u.alignment.toLowerCase()}" data-ultra="${u.id}"><small>${u.alignment}</small>${u.name}</button>`)
+              .join("")}</div>
+            ${superTreeHtml(s.id, false)}`
+        });
+      })
       .join("");
 
     // 2. Items
@@ -518,9 +638,9 @@
           cls: "r-" + it.rarity.toLowerCase(),
           icon: pixelIcon(ICON_BY_SUBTYPE[it.subtype] || "sword", { size: 36 }),
           title: it.name,
-          sub: `${it.subtype} · Lv <b>${it.lv}</b> · ${it.reqClass}`,
+          sub: `${te(it.subtype)} · Lv <b>${it.lv}</b> · ${it.reqClass === "Any" ? te("Any") : it.reqClass}`,
           tag: `<span class="tag ${it.rarity.toLowerCase()}">${it.rarity}</span>`,
-          body: `<ul class="item-lines">${it.lines.map((l) => `<li>${l}</li>`).join("")}</ul>`
+          body: `<ul class="item-lines">${it.lines.map((l) => `<li>${tx(l)}</li>`).join("")}</ul>`
         })
       )
       .join("");
@@ -546,8 +666,8 @@
           }),
           title: p.name,
           sub: `<span style="color:${color}">●</span> ${p.area}`,
-          tag: `<span class="tag ${p.type === "Keystone" ? "legendary" : p.type === "Notable" ? "epic" : ""}">${p.type}</span>`,
-          body: `<p class="card-text">${p.effect}</p>`
+          tag: `<span class="tag ${p.type === "Keystone" ? "legendary" : p.type === "Notable" ? "epic" : ""}">${te(p.type)}</span>`,
+          body: `<p class="card-text">${tx(p.effect)}</p>`
         }).trim();
         const card = wrap.firstChild;
         card.style.setProperty("--rc", color);
@@ -558,7 +678,7 @@
             state.build.selectedPassives.add(p.name);
           }
           document.getElementById("passivePointsBadge").textContent =
-            `Nós Selecionados: ${state.build.selectedPassives.size} / 60`;
+            t("nodesSelected", { n: state.build.selectedPassives.size });
           renderDirectories();
         });
         passivesDiv.appendChild(card);
@@ -572,8 +692,8 @@
           cls: "r-legendary",
           icon: pixelIcon("flag", { size: 36 }),
           title: o.name,
-          sub: "Origem",
-          body: `<p class="card-text">${o.bonus}</p>`
+          sub: t("origin"),
+          body: `<p class="card-text">${tx(o.bonus)}</p>`
         })
       )
       .join("");
@@ -585,12 +705,12 @@
           cls: "r-" + r.rarity.toLowerCase(),
           icon: pixelIcon("skull", { size: 36 }),
           title: r.name,
-          sub: `Chance <b>${r.odds}%</b> · ${r.statsText}`,
+          sub: `${t("chance")} <b>${r.odds}%</b> · ${tx(r.statsText)}`,
           tag: `<span class="tag ${r.rarity.toLowerCase()}">${r.rarity}</span>`,
           body: `
-            <p class="card-text">${r.ability}</p>
+            <p class="card-text">${tx(r.ability)}</p>
             <ul class="item-lines">
-              ${r.lineages.map((l) => `<li><strong>${l.name}</strong> <span class="tag">${l.odds}%</span> <span class="tag gold">${l.bonus}</span> ${l.effect}</li>`).join("")}
+              ${r.lineages.map((l) => `<li><strong>${l.name}</strong> <span class="tag">${l.odds}%</span> <span class="tag gold">${tx(l.bonus)}</span> ${tx(l.effect)}</li>`).join("")}
             </ul>`
         })
       )
@@ -608,12 +728,12 @@
           extra: `style="--rc:${c}"`,
           icon: pixelIcon("gem", { size: 36, pal: { b: c } }),
           title: g.name,
-          sub: `<span style="color:${c}">●</span> ${g.category}`,
+          sub: `<span style="color:${c}">●</span> ${te(g.category)}`,
           body: `
-            <p class="card-text">${g.desc}</p>
+            <p class="card-text">${tx(g.desc)}</p>
             <div class="skill-meta">
-              <span class="tag">Needs: ${g.needs.length ? g.needs.join(", ") : "Any"}</span>
-              <span class="tag">Forbids: ${g.forbids.length ? g.forbids.join(", ") : "None"}</span>
+              <span class="tag">${t("needs")}: ${g.needs.length ? g.needs.map(te).join(", ") : t("any")}</span>
+              <span class="tag">${t("forbids")}: ${g.forbids.length ? g.forbids.map(te).join(", ") : t("noneShort")}</span>
             </div>`
         });
       })
@@ -621,7 +741,7 @@
 
     // 6. Mechanics & Patch
     document.getElementById("mechanicsDirectory").innerHTML = `
-      <h2 class="section-title">${pixelIcon("flame", { size: 22 })} Reações Elementais & Físicas</h2>
+      <h2 class="section-title">${pixelIcon("flame", { size: 22 })} ${t("secReactions")}</h2>
       <div class="cards-grid mb-16">
         ${FL_DATA.mechanics.reactions
           .filter(match)
@@ -630,14 +750,14 @@
               cls: "r-legendary",
               icon: pixelIcon("flame", { size: 36 }),
               title: r.name,
-              sub: r.trigger,
-              body: `<p class="card-text">${r.effect}</p>`
+              sub: tx(r.trigger),
+              body: `<p class="card-text">${tx(r.effect)}</p>`
             })
           )
           .join("")}
       </div>
 
-      <h2 class="section-title">${pixelIcon("potion", { size: 22 })} Status, DoTs, Controle & Buffs</h2>
+      <h2 class="section-title">${pixelIcon("potion", { size: 22 })} ${t("secStatuses")}</h2>
       <div class="cards-grid mb-16">
         ${FL_DATA.mechanics.statuses
           .filter(match)
@@ -647,17 +767,17 @@
               extra: `style="--rc:${c}"`,
               icon: pixelIcon("potion", { size: 36, pal: { v: c } }),
               title: s.name,
-              sub: `<span style="color:${c}">●</span> ${s.category}`,
-              body: `<p class="card-text">${s.desc}</p>`
+              sub: `<span style="color:${c}">●</span> ${te(s.category)}`,
+              body: `<p class="card-text">${tx(s.desc)}</p>`
             });
           })
           .join("")}
       </div>
 
-      <h2 class="section-title">${pixelIcon("star", { size: 22 })} Patch Notes & Mecânicas Recentes (30 Nov 2026)</h2>
+      <h2 class="section-title">${pixelIcon("star", { size: 22 })} ${t("secPatch")}</h2>
       <div class="panel-card r-legendary" style="--rc:var(--legendary)">
         <ul class="item-lines">
-          ${FL_DATA.mechanics.patchNotes.map((p) => `<li>${p}</li>`).join("")}
+          ${FL_DATA.mechanics.patchNotes.map((p) => `<li>${tx(p)}</li>`).join("")}
         </ul>
       </div>
     `;
@@ -667,6 +787,7 @@
   const CHIP_ICON = {
     filterItemSlot: (v) => ({ Weapon: "sword", Quiver: "quiver", Head: "helm", Torso: "armor", Feet: "boots", Amulet: "amulet", Ring: "ring" }[v]),
     filterBaseClass: (v) => ICON_BY_CLASS[v],
+    filterSuperBase: (v) => ICON_BY_CLASS[v],
     filterItemClass: (v) => ICON_BY_CLASS[v],
     filterGemCategory: (v) => (v === "ALL" ? null : "gem"),
     filterPassiveType: (v) => ({ Keystone: "star", Notable: "gem", Small: "ring" }[v])
@@ -692,7 +813,7 @@
       let iconName = CHIP_ICON[id] ? CHIP_ICON[id](v) : null;
       if (id === "filterPassiveArea" && v !== "ALL") iconName = "ring";
       const pal = CHIP_PAL[id] && v !== "ALL" ? CHIP_PAL[id](v) : {};
-      b.innerHTML = (iconName ? pixelIcon(iconName, { size: 14, pal }) : "") + `<span>${v === "ALL" ? "Todos" : opt.textContent}</span>`;
+      b.innerHTML = (iconName ? pixelIcon(iconName, { size: 14, pal }) : "") + `<span>${v === "ALL" ? t("all") : ["filterBaseClass", "filterSuperBase", "filterItemClass", "filterPassiveArea"].includes(id) && v !== "Any" ? opt.textContent : te(opt.textContent)}</span>`;
       b.addEventListener("click", () => {
         sel.value = v;
         row.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
@@ -711,15 +832,17 @@
       passives: FL_DATA.passives.length,
       races: FL_DATA.races.length,
       gems: FL_DATA.gems.length,
+      supers: FL_DATA.baseClasses.reduce((n, b) => n + b.supers.length, 0),
       lineages: FL_DATA.races.reduce((n, r) => n + r.lineages.length, 0)
     };
     document.querySelectorAll("[data-count]").forEach((el) => (el.textContent = counts[el.dataset.count] ?? ""));
 
     document.getElementById("heroStats").innerHTML = [
-      [counts.ultras, "Ultra Classes"],
-      [counts.items, "Itens Epic+"],
-      [counts.passives, "Passivas"],
-      [counts.lineages, "Linhagens"]
+      [counts.supers, t("statSupers")],
+      [counts.ultras, t("statUltras")],
+      [counts.items, t("statItems")],
+      [counts.passives, t("statPassives")],
+      [counts.lineages, t("statLineages")]
     ]
       .map(([n, l]) => `<div><div class="hs-num">${n}</div><div class="hs-lbl">${l}</div></div>`)
       .join("");
@@ -742,13 +865,14 @@
         .join("");
 
     const cards = [
-      { tab: "builder", icon: "hammer", title: "Build Builder", count: "", desc: "Monte sua build com raça, classe, equipamentos e gemas — atributos calculados na hora." },
-      { tab: "classes", icon: "crown", title: "Classes & Ultras", count: counts.ultras, desc: "Caminhos Base → Super → Ultra, alinhamentos, passivas e habilidades." },
-      { tab: "items", icon: "sword", title: "Itens Epic+", count: counts.items, desc: "Armas, armaduras, amuletos e anéis Epic, Legendary e Mythic." },
-      { tab: "passives", icon: "star", title: "Árvore de Passivas", count: counts.passives, desc: "Keystones, Notables e nós pequenos por área. Planeje sua rota." },
-      { tab: "races", icon: "skull", title: "Raças & Linhagens", count: counts.races, desc: "Raças, linhagens, origens e simulador de reroll com pity." },
-      { tab: "gems", icon: "gem", title: "Gemas", count: counts.gems, desc: "Gemas por categoria com requisitos e restrições de tags." },
-      { tab: "mechanics", icon: "flame", title: "Status & Reações", count: "", desc: "Reações elementais, DoTs, controles, buffs e patch notes." }
+      { tab: "builder", icon: "hammer", title: t("tabBuilder"), count: "", desc: t("cBuilder") },
+      { tab: "classes", icon: "crown", title: t("tabClasses"), count: counts.ultras, desc: t("cClasses") },
+      { tab: "supers", icon: "shield", title: t("tabSupers"), count: counts.supers, desc: t("cSupers") },
+      { tab: "items", icon: "sword", title: t("tabItems"), count: counts.items, desc: t("cItems") },
+      { tab: "passives", icon: "star", title: t("tabPassives"), count: counts.passives, desc: t("cPassives") },
+      { tab: "races", icon: "skull", title: t("tRacesShort"), count: counts.races, desc: t("cRaces") },
+      { tab: "gems", icon: "gem", title: t("tabGems"), count: counts.gems, desc: t("cGems") },
+      { tab: "mechanics", icon: "flame", title: t("tMechShort"), count: "", desc: t("cMech") }
     ];
     document.getElementById("homeCards").innerHTML = cards
       .map(
@@ -760,7 +884,7 @@
             ${c.count !== "" ? `<span class="wc-count">${c.count}</span>` : ""}
           </div>
           <div class="wc-desc">${c.desc}</div>
-          <div class="wc-foot"><span class="wc-live">NO AR</span><span class="wc-arrow">→</span></div>
+          <div class="wc-foot"><span class="wc-live">${t("live")}</span><span class="wc-arrow">→</span></div>
         </button>`
       )
       .join("");
@@ -802,10 +926,17 @@
       areaSel.appendChild(o);
     });
 
-    ["filterBaseClass", "filterAlignment", "filterItemSlot", "filterItemRarity", "filterItemClass", "filterPassiveArea", "filterPassiveType", "filterGemCategory"].forEach(
+    const superBaseSel = document.getElementById("filterSuperBase");
+    FL_DATA.baseClasses.forEach((c) => {
+      const o = document.createElement("option");
+      o.value = c.id;
+      o.textContent = c.name;
+      superBaseSel.appendChild(o);
+    });
+    ["filterBaseClass", "filterAlignment", "filterSuperBase", "filterSuperAlign", "filterItemSlot", "filterItemRarity", "filterItemClass", "filterPassiveArea", "filterPassiveType", "filterGemCategory"].forEach(
       (id) => document.getElementById(id).addEventListener("change", renderDirectories)
     );
-    ["filterBaseClass", "filterAlignment", "filterItemSlot", "filterItemRarity", "filterItemClass", "filterPassiveArea", "filterPassiveType", "filterGemCategory"].forEach(chipify);
+    ["filterBaseClass", "filterAlignment", "filterSuperBase", "filterSuperAlign", "filterItemSlot", "filterItemRarity", "filterItemClass", "filterPassiveArea", "filterPassiveType", "filterGemCategory"].forEach(chipify);
   }
 
   function rollSingle() {
@@ -851,7 +982,7 @@
       }
     }
 
-    return `${chosenRace.name} [${chosenRace.rarity}] — Linhagem: ${chosenLin.name} (${chosenLin.odds}%)`;
+    return `${chosenRace.name} [${chosenRace.rarity}] — ${t("lineageLbl")}: ${chosenLin.name} (${chosenLin.odds}%)`;
   }
 
   function initEvents() {
@@ -899,6 +1030,7 @@
       state.build.gear = { Weapon: "", Quiver: "", Head: "", Torso: "", Feet: "", Amulet: "", Ring1: "", Ring2: "" };
       state.build.socketedGems = {};
       state.build.ultraNodes = {};
+      state.build.superNodes = {};
       renderGearSlots();
       updateBuilderOutput();
     });
@@ -908,7 +1040,7 @@
       navigator.clipboard.writeText(code).then(() => {
         const btn = document.getElementById("copyBuildCodeBtn");
         const old = btn.textContent;
-        btn.textContent = "Copiado!";
+        btn.textContent = t("copied");
         setTimeout(() => (btn.textContent = old), 1500);
       });
     });
@@ -928,7 +1060,7 @@
 
     document.getElementById("resetRerollBtn").addEventListener("click", () => {
       state.pity = { rolls: 0, sinceLeg: 0, sinceMythic: 0 };
-      document.getElementById("rerollOutput").textContent = "Contadores de Pity zerados.";
+      document.getElementById("rerollOutput").textContent = t("pityReset");
     });
   }
 
@@ -937,6 +1069,7 @@
   initFilters();
   initEvents();
   applyI18n();
+  document.getElementById("passivePointsBadge").textContent = t("nodesSelected", { n: 0 });
   renderHome();
   renderIcons();
   updateBuilderOutput();
