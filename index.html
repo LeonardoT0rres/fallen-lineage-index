@@ -4,248 +4,387 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fallen Lineage Index & Build Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-badge">FL</div>
-        <div>
+  <header class="topnav">
+    <div class="topnav-inner">
+      <button class="burger" id="burgerBtn" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <a class="brand" href="#" data-goto="home">
+        <div class="brand-coin" data-icon="crown" data-size="26"></div>
+        <div class="brand-text">
           <h1 data-i18n="appTitle">Fallen Lineage Index</h1>
           <span class="subtitle" data-i18n="appSubtitle">Compêndio Completo & Build Builder (Patch 30 Nov 2026)</span>
         </div>
+      </a>
+
+      <div class="search-box">
+        <span class="search-ico">⌕</span>
+        <input type="text" id="globalSearch" data-i18n-placeholder="searchPlaceholder" placeholder="Buscar skill, item, passiva, gema, raça..." />
+        <span class="kbd">/</span>
       </div>
 
-      <div class="topbar-controls">
-        <div class="search-box">
-          <input type="text" id="globalSearch" data-i18n-placeholder="searchPlaceholder" placeholder="Buscar skill, item, passiva, gema, raça..." />
-          <span class="kbd">/</span>
-        </div>
-
-        <div class="lang-switcher" role="group" aria-label="Language">
-          <button class="lang-btn" data-lang="en">EN</button>
-          <button class="lang-btn active" data-lang="pt">PT</button>
-          <button class="lang-btn" data-lang="es">ES</button>
-        </div>
+      <div class="lang-switcher" role="group" aria-label="Language">
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn active" data-lang="pt">PT</button>
+        <button class="lang-btn" data-lang="es">ES</button>
       </div>
     </div>
-
-    <nav class="tabs" id="mainTabs">
-      <button class="tab active" data-tab="builder" data-i18n="tabBuilder">Build Builder</button>
-      <button class="tab" data-tab="classes" data-i18n="tabClasses">Classes & Ultras (54)</button>
-      <button class="tab" data-tab="items" data-i18n="tabItems">Itens Epic+ (84)</button>
-      <button class="tab" data-tab="passives" data-i18n="tabPassives">Árvore de Passivas</button>
-      <button class="tab" data-tab="races" data-i18n="tabRaces">Raças, Linhagens & Origens</button>
-      <button class="tab" data-tab="gems" data-i18n="tabGems">Gemas (20)</button>
-      <button class="tab" data-tab="mechanics" data-i18n="tabMechanics">Status, Reações & Patch</button>
-    </nav>
   </header>
 
-  <main class="container">
-    <!-- TAB: BUILD BUILDER -->
-    <section id="tab-builder" class="tab-panel active">
-      <div class="builder-grid">
-        <!-- Coluna Esquerda: Identidade, Atributos e Equipamentos -->
-        <div class="panel-card">
+  <div class="layout">
+    <!-- MENU LATERAL -->
+    <aside class="sidebar" id="sidebar">
+      <div class="side-group">
+        <div class="side-title" data-i18n="navGeneral">Geral</div>
+        <button class="tab nav-item active" data-tab="home">
+          <span class="ni-icon" data-icon="flag" data-size="20"></span>
+          <span class="ni-label" data-i18n="tabHome">Início</span>
+        </button>
+      </div>
+
+      <div class="side-group">
+        <div class="side-title" data-i18n="navTools">Ferramentas</div>
+        <button class="tab nav-item" data-tab="builder">
+          <span class="ni-icon" data-icon="hammer" data-size="20"></span>
+          <span class="ni-label" data-i18n="tabBuilder">Build Builder</span>
+        </button>
+        <button class="tab nav-item" data-tab="races">
+          <span class="ni-icon" data-icon="skull" data-size="20"></span>
+          <span class="ni-label" data-i18n="tabRaces">Raças, Linhagens & Origens</span>
+          <span class="ni-count" data-count="races"></span>
+        </button>
+      </div>
+
+      <div class="side-group">
+        <div class="side-title" data-i18n="navDatabase">Banco de Dados</div>
+        <button class="tab nav-item" data-tab="classes">
+          <span class="ni-icon" data-icon="crown" data-size="20"></span>
+          <span class="ni-label" data-i18n="tabClasses">Classes & Ultras</span>
+          <span class="ni-count" data-count="ultras"></span>
+        </button>
+        <button class="tab nav-item" data-tab="items">
+          <span class="ni-icon" data-icon="sword" data-size="20"></span>
+          <span class="ni-label" data-i18n="tabItems">Itens Epic+</span>
+          <span class="ni-count" data-count="items"></span>
+        </button>
+        <button class="tab nav-item" data-tab="passives">
+          <span class="ni-icon" data-icon="star" data-size="20"></span>
+          <span class="ni-label" data-i18n="tabPassives">Árvore de Passivas</span>
+          <span class="ni-count" data-count="passives"></span>
+        </button>
+        <button class="tab nav-item" data-tab="gems">
+          <span class="ni-icon" data-icon="gem" data-size="20"></span>
+          <span class="ni-label" data-i18n="tabGems">Gemas</span>
+          <span class="ni-count" data-count="gems"></span>
+        </button>
+        <button class="tab nav-item" data-tab="mechanics">
+          <span class="ni-icon" data-icon="flame" data-size="20"></span>
+          <span class="ni-label" data-i18n="tabMechanics">Status, Reações & Patch</span>
+        </button>
+      </div>
+
+      <div class="side-foot">Patch 30 Nov 2026 · fan-made</div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="container">
+      <!-- TAB: INÍCIO -->
+      <section id="tab-home" class="tab-panel active">
+        <div class="hero">
+          <div class="hero-text">
+            <div class="eyebrow" data-i18n="homeEyebrow">Base de conhecimento da comunidade</div>
+            <h2 class="hero-title">
+              <span data-i18n="homeTitle1">Seu hub completo para</span><br />
+              <span class="gold" data-i18n="homeTitle2">Fallen Lineage</span>
+            </h2>
+            <p class="hero-desc" data-i18n="homeDesc">Classes, ultras, itens, passivas, gemas, raças e mecânicas reunidos num só lugar, com um Build Builder que calcula seus atributos na hora.</p>
+            <div class="hero-actions">
+              <button class="btn-primary btn-lg" data-goto="builder" data-i18n="homeCtaBuilder">Montar minha build</button>
+              <button class="btn-secondary btn-lg" data-goto="items" data-i18n="homeCtaItems">Explorar itens</button>
+            </div>
+            <div class="hero-stats" id="heroStats"></div>
+          </div>
+          <div class="hero-art" id="heroArt"></div>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="homeStartEyebrow">Comece por aqui</div>
+            <h2 class="pixel-title" data-i18n="homeStartTitle">Guias, dados e ferramentas</h2>
+          </div>
+        </div>
+        <div class="wiki-grid" id="homeCards"></div>
+      </section>
+
+      <!-- TAB: BUILD BUILDER -->
+      <section id="tab-builder" class="tab-panel">
+        <div class="page-hero">
+          <div class="ph-icon" data-icon="hammer" data-size="44"></div>
+          <div>
+            <div class="eyebrow" data-i18n="navTools">Ferramentas</div>
+            <h2 class="pixel-title" data-i18n="tabBuilder">Build Builder</h2>
+            <p class="ph-desc" data-i18n="builderDesc">Escolha raça, classe e equipamentos. Os atributos, sinergias e caps são recalculados na hora.</p>
+          </div>
+        </div>
+
+        <div class="builder-grid">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2 data-i18n="charSetup">Configuração do Personagem</h2>
+              <button class="btn-ghost" id="resetBuildBtn" data-i18n="resetBtn">Resetar</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label data-i18n="lblLevel">Nível (1 - 60)</label>
+                <input type="number" id="buildLevel" min="1" max="60" value="60" />
+              </div>
+              <div class="form-group">
+                <label data-i18n="lblOrigin">Origem</label>
+                <select id="buildOrigin"></select>
+              </div>
+              <div class="form-group">
+                <label data-i18n="lblRace">Raça</label>
+                <select id="buildRace"></select>
+              </div>
+              <div class="form-group">
+                <label data-i18n="lblLineage">Linhagem</label>
+                <select id="buildLineage"></select>
+              </div>
+              <div class="form-group">
+                <label data-i18n="lblBaseClass">Classe Base</label>
+                <select id="buildBaseClass"></select>
+              </div>
+              <div class="form-group">
+                <label data-i18n="lblSuperClass">Super Classe (Lv 20)</label>
+                <select id="buildSuperClass"></select>
+              </div>
+              <div class="form-group full">
+                <label data-i18n="lblUltraClass">Ultra Classe (Lv 40)</label>
+                <select id="buildUltraClass"></select>
+              </div>
+            </div>
+
+            <div class="stat-alloc-box">
+              <div class="panel-header">
+                <h3 data-i18n="statDistribution">Distribuição de Pontos (Passivas / Octágonos)</h3>
+                <span class="badge-pill" id="statPointsCounter">0 / 128</span>
+              </div>
+              <div class="stat-sliders">
+                <div class="stat-row">
+                  <span class="stat-ico" data-icon="heart" data-size="18"></span>
+                  <span class="stat-name">Strength <small>+3 HP, +1% Dmg</small></span>
+                  <input type="number" id="statStr" min="0" max="300" value="40" />
+                </div>
+                <div class="stat-row">
+                  <span class="stat-ico" data-icon="dagger" data-size="18"></span>
+                  <span class="stat-name">Agility <small>+0.1% Crit, +1% Dmg</small></span>
+                  <input type="number" id="statAgi" min="0" max="300" value="20" />
+                </div>
+                <div class="stat-row">
+                  <span class="stat-ico" data-icon="staff" data-size="18"></span>
+                  <span class="stat-name">Magic <small>+0.3 Ward, +1 Shield, +1% Dmg</small></span>
+                  <input type="number" id="statMag" min="0" max="300" value="0" />
+                </div>
+                <div class="stat-row">
+                  <span class="stat-ico" data-icon="bolt" data-size="18"></span>
+                  <span class="stat-name">Spirit <small>+1% Status, +0.25% En, +1 MaxEn/20</small></span>
+                  <input type="number" id="statSpi" min="0" max="300" value="0" />
+                </div>
+              </div>
+            </div>
+
+            <div class="gear-slots-box">
+              <h3 data-i18n="gearSlotsTitle">Equipamentos (Epic+)</h3>
+              <div class="gear-grid" id="builderGearSlots"></div>
+            </div>
+          </div>
+
+          <div class="builder-right">
+            <div class="panel-card">
+              <div class="panel-header">
+                <h2 data-i18n="computedStats">Atributos Calculados & Caps</h2>
+                <button class="btn-primary" id="copyBuildCodeBtn" data-i18n="copyCodeBtn">Copiar Código da Build</button>
+              </div>
+              <div class="kpi-grid" id="computedStatsGrid"></div>
+              <div id="activeSynergiesBox" class="synergies-box"></div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header">
+                <h2 data-i18n="equippedSkillsTitle">Habilidades & Engaste de Gemas (Gemcutter T5)</h2>
+              </div>
+              <div class="skills-builder-list" id="builderSkillsList"></div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header">
+                <h2 data-i18n="ultraTreeTitle">Árvore da Ultra Classe (12 Nós)</h2>
+              </div>
+              <div class="ultra-tree-grid" id="builderUltraTree"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: CLASSES & ULTRAS -->
+      <section id="tab-classes" class="tab-panel">
+        <div class="page-hero">
+          <div class="ph-icon" data-icon="crown" data-size="44"></div>
+          <div>
+            <div class="eyebrow" data-i18n="navDatabase">Banco de Dados</div>
+            <h2 class="pixel-title" data-i18n="tabClasses">Classes & Ultras</h2>
+            <p class="ph-desc" data-i18n="classesDesc">Todas as Ultra Classes com caminho de evolução, alinhamento, passiva e habilidades.</p>
+          </div>
+        </div>
+        <div class="filter-panel">
+          <div class="filter-row"><span class="filter-label" data-i18n="fClass">Classe</span>
+            <select id="filterBaseClass"><option value="ALL">Todas</option></select></div>
+          <div class="filter-row"><span class="filter-label" data-i18n="fAlign">Alinhamento</span>
+            <select id="filterAlignment">
+              <option value="ALL">Todos</option>
+              <option value="Lawful">Lawful</option>
+              <option value="Neutral">Neutral</option>
+              <option value="Chaotic">Chaotic</option>
+            </select></div>
+          <div class="filter-count" id="countClasses"></div>
+        </div>
+        <div id="classesDirectory" class="cards-grid"></div>
+      </section>
+
+      <!-- TAB: ITEMS -->
+      <section id="tab-items" class="tab-panel">
+        <div class="page-hero">
+          <div class="ph-icon" data-icon="sword" data-size="44"></div>
+          <div>
+            <div class="eyebrow" data-i18n="navDatabase">Banco de Dados</div>
+            <h2 class="pixel-title" data-i18n="tabItems">Itens Epic+</h2>
+            <p class="ph-desc" data-i18n="itemsDesc">Todo equipamento Epic, Legendary e Mythic com slot, nível, classe e atributos.</p>
+          </div>
+        </div>
+        <div class="filter-panel">
+          <div class="filter-row"><span class="filter-label">Slot</span>
+            <select id="filterItemSlot"><option value="ALL">Todos</option></select></div>
+          <div class="filter-row"><span class="filter-label" data-i18n="fRarity">Raridade</span>
+            <select id="filterItemRarity">
+              <option value="ALL">Todas</option>
+              <option value="Epic">Epic</option>
+              <option value="Legendary">Legendary</option>
+              <option value="Mythic">Mythic</option>
+            </select></div>
+          <div class="filter-row"><span class="filter-label" data-i18n="fClass">Classe</span>
+            <select id="filterItemClass"><option value="ALL">Todas</option></select></div>
+          <div class="filter-count" id="countItems"></div>
+        </div>
+        <div id="itemsDirectory" class="cards-grid items-grid"></div>
+      </section>
+
+      <!-- TAB: PASSIVE TREE -->
+      <section id="tab-passives" class="tab-panel">
+        <div class="page-hero">
+          <div class="ph-icon" data-icon="star" data-size="44"></div>
+          <div>
+            <div class="eyebrow" data-i18n="navDatabase">Banco de Dados</div>
+            <h2 class="pixel-title" data-i18n="tabPassives">Árvore de Passivas</h2>
+            <p class="ph-desc" data-i18n="passivesDesc">Clique nos nós para marcar sua rota (máx. 60). Keystones têm brilho dourado.</p>
+          </div>
+        </div>
+        <div class="filter-panel">
+          <div class="filter-row"><span class="filter-label" data-i18n="fArea">Área</span>
+            <select id="filterPassiveArea"><option value="ALL">Todas</option></select></div>
+          <div class="filter-row"><span class="filter-label" data-i18n="fType">Tipo</span>
+            <select id="filterPassiveType">
+              <option value="ALL">Todos</option>
+              <option value="Keystone">Keystone</option>
+              <option value="Notable">Notable</option>
+              <option value="Small">Small</option>
+            </select></div>
+          <div class="filter-count"><span class="badge-pill" id="passivePointsBadge">Nós Selecionados: 0 / 60</span></div>
+        </div>
+        <div id="passivesDirectory" class="cards-grid"></div>
+      </section>
+
+      <!-- TAB: RACES, LINEAGES & ORIGINS -->
+      <section id="tab-races" class="tab-panel">
+        <div class="page-hero">
+          <div class="ph-icon" data-icon="skull" data-size="44"></div>
+          <div>
+            <div class="eyebrow" data-i18n="navTools">Ferramentas</div>
+            <h2 class="pixel-title" data-i18n="tabRaces">Raças, Linhagens & Origens</h2>
+            <p class="ph-desc" data-i18n="racesDesc">Simule rerolls com pity e veja todas as raças, linhagens e origens.</p>
+          </div>
+        </div>
+
+        <div class="panel-card reroll-card mb-16">
           <div class="panel-header">
-            <h2 data-i18n="charSetup">Configuração do Personagem</h2>
-            <button class="btn-ghost" id="resetBuildBtn" data-i18n="resetBtn">Resetar</button>
-          </div>
-
-          <div class="form-grid">
-            <div class="form-group">
-              <label data-i18n="lblLevel">Nível (1 - 60)</label>
-              <input type="number" id="buildLevel" min="1" max="60" value="60" />
-            </div>
-
-            <div class="form-group">
-              <label data-i18n="lblOrigin">Origem</label>
-              <select id="buildOrigin"></select>
-            </div>
-
-            <div class="form-group">
-              <label data-i18n="lblRace">Raça</label>
-              <select id="buildRace"></select>
-            </div>
-
-            <div class="form-group">
-              <label data-i18n="lblLineage">Linhagem</label>
-              <select id="buildLineage"></select>
-            </div>
-
-            <div class="form-group">
-              <label data-i18n="lblBaseClass">Classe Base</label>
-              <select id="buildBaseClass"></select>
-            </div>
-
-            <div class="form-group">
-              <label data-i18n="lblSuperClass">Super Classe (Lv 20)</label>
-              <select id="buildSuperClass"></select>
-            </div>
-
-            <div class="form-group full">
-              <label data-i18n="lblUltraClass">Ultra Classe (Lv 40)</label>
-              <select id="buildUltraClass"></select>
+            <h2>Simulador de Reroll <small class="muted">Pity: 25 Legendary · 175 Mythic</small></h2>
+            <div class="reroll-actions">
+              <button class="btn-primary" id="rollOnceBtn">Rolar 1x</button>
+              <button class="btn-secondary" id="rollTenBtn">Rolar 10x</button>
+              <button class="btn-ghost" id="resetRerollBtn">Zerar Pity</button>
             </div>
           </div>
-
-          <div class="stat-alloc-box">
-            <div class="panel-header">
-              <h3 data-i18n="statDistribution">Distribuição de Pontos (Passivas / Octágonos)</h3>
-              <span class="badge-pill" id="statPointsCounter">0 / 128</span>
-            </div>
-            <div class="stat-sliders">
-              <div class="stat-row">
-                <span>Strength (+3 HP, +1% Dmg)</span>
-                <input type="number" id="statStr" min="0" max="300" value="40" />
-              </div>
-              <div class="stat-row">
-                <span>Agility (+0.1% Crit, +1% Dmg)</span>
-                <input type="number" id="statAgi" min="0" max="300" value="20" />
-              </div>
-              <div class="stat-row">
-                <span>Magic (+0.3 Ward, +1 Shield, +1% Dmg)</span>
-                <input type="number" id="statMag" min="0" max="300" value="0" />
-              </div>
-              <div class="stat-row">
-                <span>Spirit (+1% Status, +0.25% En, +1 MaxEn/20)</span>
-                <input type="number" id="statSpi" min="0" max="300" value="0" />
-              </div>
-            </div>
-          </div>
-
-          <div class="gear-slots-box">
-            <h3 data-i18n="gearSlotsTitle">Equipamentos (Epic+)</h3>
-            <div class="gear-grid" id="builderGearSlots"></div>
-          </div>
+          <div id="rerollOutput" class="reroll-output">Clique em "Rolar 1x" para testar as probabilidades oficiais.</div>
         </div>
 
-        <!-- Coluna Direita: Resumo de Stats, Skills com Gemas e Árvore Ultra -->
-        <div class="builder-right">
-          <div class="panel-card">
-            <div class="panel-header">
-              <h2 data-i18n="computedStats">Atributos Calculados & Caps</h2>
-              <button class="btn-primary" id="copyBuildCodeBtn" data-i18n="copyCodeBtn">Copiar Código da Build</button>
-            </div>
-            <div class="kpi-grid" id="computedStatsGrid"></div>
-            <div id="activeSynergiesBox" class="synergies-box"></div>
-          </div>
+        <h2 class="section-title"><span data-icon="flag" data-size="22"></span> Origens</h2>
+        <div id="originsDirectory" class="cards-grid mb-16"></div>
 
-          <div class="panel-card">
-            <div class="panel-header">
-              <h2 data-i18n="equippedSkillsTitle">Habilidades & Engaste de Gemas (Gemcutter T5)</h2>
-            </div>
-            <div class="skills-builder-list" id="builderSkillsList"></div>
-          </div>
+        <h2 class="section-title"><span data-icon="skull" data-size="22"></span> Raças & Linhagens</h2>
+        <div id="racesDirectory" class="cards-grid"></div>
+      </section>
 
-          <div class="panel-card">
-            <div class="panel-header">
-              <h2 data-i18n="ultraTreeTitle">Árvore da Ultra Classe (12 Nós)</h2>
-            </div>
-            <div class="ultra-tree-grid" id="builderUltraTree"></div>
+      <!-- TAB: GEMS -->
+      <section id="tab-gems" class="tab-panel">
+        <div class="page-hero">
+          <div class="ph-icon" data-icon="gem" data-size="44"></div>
+          <div>
+            <div class="eyebrow" data-i18n="navDatabase">Banco de Dados</div>
+            <h2 class="pixel-title" data-i18n="tabGems">Gemas</h2>
+            <p class="ph-desc" data-i18n="gemsDesc">Gemas de habilidade por categoria, com requisitos e restrições de tags.</p>
           </div>
         </div>
-      </div>
-    </section>
+        <div class="filter-panel">
+          <div class="filter-row"><span class="filter-label" data-i18n="fCategory">Categoria</span>
+            <select id="filterGemCategory">
+              <option value="ALL">Todas</option>
+              <option value="Shape">Shape</option>
+              <option value="Timing">Timing</option>
+              <option value="Cost">Cost</option>
+              <option value="Payoff">Payoff</option>
+              <option value="Scaling">Scaling</option>
+              <option value="Ultra">Ultra</option>
+            </select></div>
+          <div class="filter-count" id="countGems"></div>
+        </div>
+        <div id="gemsDirectory" class="cards-grid"></div>
+      </section>
 
-    <!-- TAB: CLASSES & ULTRAS -->
-    <section id="tab-classes" class="tab-panel">
-      <div class="filter-bar">
-        <select id="filterBaseClass">
-          <option value="ALL">Todas as Classes Base (6)</option>
-        </select>
-        <select id="filterAlignment">
-          <option value="ALL">Todos os Alinhamentos</option>
-          <option value="Lawful">Lawful</option>
-          <option value="Neutral">Neutral</option>
-          <option value="Chaotic">Chaotic</option>
-        </select>
-      </div>
-      <div id="classesDirectory" class="cards-grid"></div>
-    </section>
-
-    <!-- TAB: ITEMS -->
-    <section id="tab-items" class="tab-panel">
-      <div class="filter-bar">
-        <select id="filterItemSlot">
-          <option value="ALL">Todos os Slots</option>
-        </select>
-        <select id="filterItemRarity">
-          <option value="ALL">Todas as Raridades</option>
-          <option value="Mythic">Mythic</option>
-          <option value="Legendary">Legendary</option>
-          <option value="Epic">Epic</option>
-        </select>
-        <select id="filterItemClass">
-          <option value="ALL">Todas as Classes</option>
-        </select>
-      </div>
-      <div id="itemsDirectory" class="cards-grid"></div>
-    </section>
-
-    <!-- TAB: PASSIVE TREE -->
-    <section id="tab-passives" class="tab-panel">
-      <div class="filter-bar">
-        <select id="filterPassiveArea">
-          <option value="ALL">Todas as Áreas da Árvore</option>
-        </select>
-        <select id="filterPassiveType">
-          <option value="ALL">Todos os Tipos (Keystone / Notable / Small)</option>
-          <option value="Keystone">Keystone</option>
-          <option value="Notable">Notable</option>
-          <option value="Small">Small Node</option>
-        </select>
-        <span class="badge-pill" id="passivePointsBadge">Nós Selecionados: 0 / 60</span>
-      </div>
-      <div id="passivesDirectory" class="cards-grid"></div>
-    </section>
-
-    <!-- TAB: RACES, LINEAGES & ORIGINS -->
-    <section id="tab-races" class="tab-panel">
-      <div class="panel-card mb-16">
-        <div class="panel-header">
-          <h2>Simulador de Reroll (Pity: 25 Legendary | 175 Mythic)</h2>
-          <div class="reroll-actions">
-            <button class="btn-primary" id="rollOnceBtn">Rolar 1x</button>
-            <button class="btn-secondary" id="rollTenBtn">Rolar 10x</button>
-            <button class="btn-ghost" id="resetRerollBtn">Zerar Pity</button>
+      <!-- TAB: MECHANICS -->
+      <section id="tab-mechanics" class="tab-panel">
+        <div class="page-hero">
+          <div class="ph-icon" data-icon="flame" data-size="44"></div>
+          <div>
+            <div class="eyebrow" data-i18n="navDatabase">Banco de Dados</div>
+            <h2 class="pixel-title" data-i18n="tabMechanics">Status, Reações & Patch</h2>
+            <p class="ph-desc" data-i18n="mechanicsDesc">Reações elementais, status, controles e as mudanças do patch atual.</p>
           </div>
         </div>
-        <div id="rerollOutput" class="reroll-output">Clique em "Rolar 1x" para testar as probabilidades oficiais.</div>
-      </div>
-
-      <h2 class="section-title">Origens (4)</h2>
-      <div id="originsDirectory" class="cards-grid mb-16"></div>
-
-      <h2 class="section-title">Raças (10) & Linhagens (50)</h2>
-      <div id="racesDirectory" class="cards-grid"></div>
-    </section>
-
-    <!-- TAB: GEMS -->
-    <section id="tab-gems" class="tab-panel">
-      <div class="filter-bar">
-        <select id="filterGemCategory">
-          <option value="ALL">Todas as Categorias</option>
-          <option value="Shape">Shape</option>
-          <option value="Timing">Timing</option>
-          <option value="Cost">Cost</option>
-          <option value="Payoff">Payoff</option>
-          <option value="Scaling">Scaling</option>
-          <option value="Ultra">Ultra</option>
-        </select>
-      </div>
-      <div id="gemsDirectory" class="cards-grid"></div>
-    </section>
-
-    <!-- TAB: MECHANICS, STATUS, REACTIONS & PATCH -->
-    <section id="tab-mechanics" class="tab-panel">
-      <div id="mechanicsDirectory"></div>
-    </section>
-  </main>
+        <div id="mechanicsDirectory"></div>
+      </section>
+    </main>
+  </div>
 
   <script src="data.js"></script>
   <script src="i18n.js"></script>
+  <script src="icons.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
